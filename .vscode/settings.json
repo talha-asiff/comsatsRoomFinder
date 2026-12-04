@@ -1,0 +1,9 @@
+{
+  "java.project.sourcePaths": [
+    "com"
+  ],
+  "java.project.outputPath": "bin",
+  "java.project.referencedLibraries": [
+    "C:\\JavaFX\\lib\\*.jar"
+  ]
+}
