@@ -1,6 +1,7 @@
 package roomFinder.app;
 
 import javafx.application.Application;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
@@ -15,9 +16,16 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 
 public class MainApp extends Application {
     static ArrayList<Room> rooms = new ArrayList<>();
+    private static Timeline clockTimeline;
     public static void addNewRoom(Stage stage){
         Label txt = new Label("Add Room Info");
         TextField num = new TextField();
@@ -180,7 +188,7 @@ public class MainApp extends Application {
         time.setAlignment(Pos.CENTER);
         Button set = new Button("               Set Timetable               ");
         set.setOnAction(e -> {
-            room.printTimeSlots();
+            home(stage);
         });
         set.setStyle("-fx-background-color : #0040ff; -fx-text-fill: #FFFFFF;");
 
@@ -220,13 +228,30 @@ public class MainApp extends Application {
         VBox ver = new VBox(2, imageView, label, searchBar, addRoom, searchSection);
         ver.setAlignment(Pos.TOP_CENTER);
         ver.setStyle("-fx-background-color : #C9C9C9");
-        HBox hor = new HBox(ver);
+        Label l1 = new Label();
+        getTime(l1);
+        if(clockTimeline != null){
+            clockTimeline.stop();
+        }
+        clockTimeline = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> getTime(l1))
+        );
+        clockTimeline.setCycleCount(Animation.INDEFINITE);
+        clockTimeline.play();
+        l1.setStyle("-fx-font-size: 25px;");
+        Button printBtn = new Button(" Export ");
+        HBox cent = new HBox(l1, printBtn);
+        HBox hor = new HBox(ver, cent);
         StackPane root = new StackPane(hor);
         root.setStyle("-fx-background-color: #FFFFFF;");
         Scene scene = new Scene(root, 1080, 500);
         stage.setTitle("COMSATS Room Finder");
         stage.setScene(scene);
         stage.show();
+    }
+    static void getTime(Label l){
+        LocalTime now = LocalTime.now();
+        l.setText("   Current Slot : " + now.format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "                                                                      ");
     }
     @Override
     public void start(Stage stage) {
