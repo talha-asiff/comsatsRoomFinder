@@ -14,6 +14,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.time.LocalTime;
@@ -28,7 +31,8 @@ public class MainApp extends Application {
     static ArrayList<Room> rooms = new ArrayList<>();
     private static Timeline clockTimeline;
     private static Timeline clockTimeline2;
-    public static void addNewRoom(Stage stage){
+
+    public static void addNewRoom(Stage stage) {
         Label txt = new Label("Add Room Info");
         TextField num = new TextField();
         TextField block = new TextField();
@@ -37,20 +41,20 @@ public class MainApp extends Application {
         block.setPromptText("Block/Dept");
         Button btn1 = new Button("Add Room");
         Button btn2 = new Button("Cancel");
-        HBox h = new HBox(isLab,btn1, btn2);
+        HBox h = new HBox(isLab, btn1, btn2);
         Label errMsg = new Label();
         btn1.setOnAction(e -> {
-            if(num.getText().isEmpty() == false){
-                if(isLab.isSelected()){
-                Room room = new Lab(block.getText(), num.getText());
-                rooms.add(room);
-                setTime(stage, room);
-                
-            } else {
-                Room room = new Lab(block.getText(), num.getText());
-                rooms.add(room);
-                setTime(stage, room);
-            }
+            if (num.getText().isEmpty() == false) {
+                if (isLab.isSelected()) {
+                    Room room = new Lab(block.getText(), num.getText());
+                    rooms.add(room);
+                    setTime(stage, room);
+
+                } else {
+                    Room room = new Lab(block.getText(), num.getText());
+                    rooms.add(room);
+                    setTime(stage, room);
+                }
             } else {
                 errMsg.setText("Required fields");
                 errMsg.setStyle("-fx-text-fill: #ff0000;");
@@ -68,9 +72,10 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
-    private static void saveSlot(Room room, int slotIndex, TextField sectionField){
+
+    private static void saveSlot(Room room, int slotIndex, TextField sectionField) {
         String section = sectionField.getText().trim();
-        if(section.isEmpty()){
+        if (section.isEmpty()) {
             section = "FREE";
         }
         room.putSection(slotIndex, section);
@@ -203,19 +208,25 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
-    static void findRoom(String s, Stage stage){
+
+    static void findRoom(String s, Stage stage) {
         RoomQuery rQuery = new RoomQuery();
         System.out.println("No err in main class");
         rQuery.FindRoom(s, rooms);
-        Label q = new Label("  Search Results for " + s);
+        Label q = new Label("  Search Results for " + s + "                                      ");
         q.setStyle(
-            "-fx-font-size : 25;"
-        );
-        Label heading = new Label(String.format("%-20s %-20s %-20s %-20s%n","   ROOM NUMBER", "DEPT/BLOCK", "CLASS", "TIME"));
+                "-fx-font-size : 25;");
+        Label heading = new Label(
+                String.format("%-20s %-20s %-20s %-20s%n", "   ROOM NUMBER", "DEPT/BLOCK", "CLASS", "TIME"));
         heading.setStyle("-fx-font-family: 'Monospaced'; -fx-font-weight: bold;");
         Label data = new Label();
         data.setText(rQuery.FindRoom(s, rooms));
-        VBox ver = new VBox(q, heading, data);
+        Button back = new Button("Return");
+        back.setOnAction(e -> {
+            home(stage);
+        });
+        HBox head = new HBox(q, back);
+        VBox ver = new VBox(head, heading, data);
         StackPane root = new StackPane(ver);
         root.setStyle("-fx-background-color: #FFFFFF;");
         Scene scene = new Scene(root, 1080, 500);
@@ -223,7 +234,8 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
-    static void home(Stage stage){
+
+    static void home(Stage stage) {
         String uri = Path.of("com", "roomFinder", "app", "logo.png").toUri().toString();
         Image logo = new Image(uri);
         ImageView imageView = new ImageView(logo);
@@ -243,38 +255,175 @@ public class MainApp extends Application {
             addNewRoom(stage);
         });
         addRoom.setStyle("-fx-background-color : #0040ff; -fx-text-fill: #FFFFFF;");
-        Button searchSection = new Button("               Class TimeTable               ");
+        Button searchSection = new Button("             Class TimeTable               ");
         VBox ver = new VBox(2, imageView, label, searchBar, addRoom, searchSection);
         ver.setAlignment(Pos.TOP_CENTER);
         ver.setStyle("-fx-background-color : #C9C9C9");
         Label l1 = new Label();
         String ts = "";
         getTime(l1);
-        if(clockTimeline != null){
+        if (clockTimeline != null) {
             clockTimeline.stop();
         }
         clockTimeline = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> getTime(l1))
-        );
+                new KeyFrame(Duration.seconds(1), event -> getTime(l1)));
         clockTimeline.setCycleCount(Animation.INDEFINITE);
         clockTimeline.play();
 
         l1.setStyle("-fx-font-size: 25px;");
         Button printBtn = new Button(" Export ");
+        printBtn.setOnAction(e -> {
+            
+            String html = String.format(
+                    "<!DOCTYPE html>\r\n" +
+                            "<html lang=\"en\">\r\n" +
+                            "<head>\r\n" +
+                            "  <meta charset=\"UTF-8\" />\r\n" +
+                            "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\r\n" +
+                            "  <title>%s</title>\r\n" +
+                            "  <style>\r\n" +
+                            "    * {\r\n" +
+                            "      box-sizing: border-box;\r\n" +
+                            "      margin: 0;\r\n" +
+                            "      padding: 0;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    body {\r\n" +
+                            "      font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;\r\n"
+                            +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      color: #1e293b;\r\n" +
+                            "      padding: 40px 16px;\r\n" +
+                            "      line-height: 1.5;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    .card {\r\n" +
+                            "      max-width: 680px;\r\n" +
+                            "      margin: 0 auto;\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      border-radius: 12px;\r\n" +
+                            "      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);\r\n" +
+                            "      overflow: hidden;\r\n" +
+                            "      border: 1px solid #b3b3b3;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    .header {\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      padding: 28px 32px;\r\n" +
+                            "      display: flex;\r\n" +
+                            "      align-items: center;\r\n" +
+                            "      gap: 20px;\r\n" +
+                            "      border-bottom: 1px solid #b3b3b3;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    .header img {\r\n" +
+                            "      height: 56px;\r\n" +
+                            "      width: auto;\r\n" +
+                            "      object-fit: contain;\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      padding: 6px 10px;\r\n" +
+                            "      border-radius: 8px;\r\n" +
+                            "      flex-shrink: 0;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    .header-title {\r\n" +
+                            "      color: #111111;\r\n" +
+                            "      font-size: 1.5rem;\r\n" +
+                            "      font-weight: 600;\r\n" +
+                            "      letter-spacing: -0.01em;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    .content {\r\n" +
+                            "      padding: 28px 32px;\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    table {\r\n" +
+                            "      width: 100%%;\r\n" +
+                            "      border-collapse: collapse;\r\n" +
+                            "      border-radius: 8px;\r\n" +
+                            "      overflow: hidden;\r\n" +
+                            "      border: 1px solid #b3b3b3;\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    thead th {\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      color: #222222;\r\n" +
+                            "      font-size: 0.78rem;\r\n" +
+                            "      font-weight: 700;\r\n" +
+                            "      text-transform: uppercase;\r\n" +
+                            "      letter-spacing: 0.06em;\r\n" +
+                            "      text-align: left;\r\n" +
+                            "      padding: 14px 18px;\r\n" +
+                            "      border-bottom: 1px solid #b3b3b3;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    tbody td {\r\n" +
+                            "      padding: 16px 18px;\r\n" +
+                            "      font-size: 1rem;\r\n" +
+                            "      color: #111111;\r\n" +
+                            "      background-color: #C9C9C9;\r\n" +
+                            "      border-bottom: 1px solid #b3b3b3;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    tbody tr:last-child td {\r\n" +
+                            "      border-bottom: none;\r\n" +
+                            "    }\r\n" +
+                            "\r\n" +
+                            "    @media (max-width: 520px) {\r\n" +
+                            "      .header {\r\n" +
+                            "        flex-direction: column;\r\n" +
+                            "        align-items: flex-start;\r\n" +
+                            "        padding: 22px 20px;\r\n" +
+                            "      }\r\n" +
+                            "\r\n" +
+                            "      .content {\r\n" +
+                            "        padding: 20px;\r\n" +
+                            "      }\r\n" +
+                            "\r\n" +
+                            "      thead th,\r\n" +
+                            "      tbody td {\r\n" +
+                            "        padding: 12px 14px;\r\n" +
+                            "        font-size: 0.92rem;\r\n" +
+                            "      }\r\n" +
+                            "    }\r\n" +
+                            "  </style>\r\n" +
+                            "</head>\r\n" +
+                            "<body>\r\n" +
+                            "  <div class=\"card\">\r\n" +
+                            "    <header class=\"header\">\r\n" +
+                            "      <img src=\"logo.png\" alt=\"Logo\" />\r\n" +
+                            "      <h1 class=\"header-title\">%s</h1>\r\n" +
+                            "    </header>\r\n" +
+                            " <h3 style = \"font-family: 'Monospaced';\"> %s</h3>"+
+                            "  </div>\r\n" +
+                            "</body>\r\n" +
+                            "</html>",
+                    l1.getText(),
+                    l1.getText(),
+                    getSlotsData(true));
+            Path path = Path.of("Data-Export.html");
+            try {
+                Files.writeString(path, html, StandardCharsets.UTF_8);
+                System.out.println("Data saved");
+            } catch (IOException exep) {
+                System.err.println("File operation failed: " + exep.getMessage());
+            }
+        });
         HBox appBar = new HBox(l1, printBtn);
-        Label heading = new Label(String.format("%-20s %-20s %-20s%n","   ROOM NUMBER", "DEPT/BLOCK", "CLASS"));
+        Label heading = new Label(String.format("%-20s %-20s %-20s%n", "   ROOM NUMBER", "DEPT/BLOCK", "CLASS"));
         heading.setStyle("-fx-font-family: 'Monospaced'; -fx-font-weight: bold;");
         Label slotData = new Label(getSlotsData());
         slotData.setStyle("-fx-font-family: 'Monospaced';");
-        if(clockTimeline2 != null){
+        if (clockTimeline2 != null) {
             clockTimeline2.stop();
         }
         clockTimeline2 = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> slotData.setText(getSlotsData()))
-        );
+                new KeyFrame(Duration.seconds(1), event -> slotData.setText(getSlotsData())));
         clockTimeline2.setCycleCount(Animation.INDEFINITE);
         clockTimeline2.play();
-        VBox cent = new VBox(appBar,heading, slotData);
+        VBox cent = new VBox(appBar, heading, slotData);
         ScrollPane scrollPane = new ScrollPane(cent);
         scrollPane.setFitToWidth(true);
         HBox hor = new HBox(ver, scrollPane);
@@ -285,27 +434,50 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
-    static void getTime(Label l){
+
+    static void getTime(Label l) {
         LocalTime now = LocalTime.now();
-        l.setText("   Current Slot : " + now.format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "                                                                      ");
+        l.setText("   Daily Time schedule\n   Current Slot : " + now.format(DateTimeFormatter.ofPattern("HH:mm:ss"))
+                + "                                                                      ");
     }
-    static String getSlotsData(){
+
+    static String getSlotsData() {
         LocalTime now = LocalTime.now();
-        if(rooms.isEmpty()){
+        if (rooms.isEmpty()) {
             return "                                             No rooms found";
         }
 
         int slotIndex = now.getHour() - 8;
-        if(slotIndex < 0 || slotIndex >= 12){
+        if (slotIndex < 0 || slotIndex >= 12) {
             return "No current timetable slot";
         }
 
         StringBuilder data = new StringBuilder();
-        for(Room room : rooms){
+        for (Room room : rooms) {
             data.append(room.currentSlotPrint(slotIndex));
         }
         return data.toString();
     }
+
+        static String getSlotsData(boolean isHTML) {
+        LocalTime now = LocalTime.now();
+        if (rooms.isEmpty()) {
+            return "                                             No rooms found";
+        }
+
+        int slotIndex = now.getHour() - 8;
+        if (slotIndex < 0 || slotIndex >= 12) {
+            return "No current timetable slot";
+        }
+
+        StringBuilder data = new StringBuilder();
+        for (Room room : rooms) {
+            data.append(room.currentSlotPrint(slotIndex) + "<br>");
+        }
+        return data.toString();
+    }
+
+
     @Override
     public void start(Stage stage) {
         home(stage);
