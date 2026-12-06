@@ -52,4 +52,10 @@ public abstract class Room {
         stage.setScene(scene);
         stage.show();
     }
+
+    public void printTimeSlots(){
+        for(String s : sections){
+            System.out.println(s);
+        }
+    }
 }
