@@ -60,6 +60,6 @@ public abstract class Room {
     }
 
     public String currentSlotPrint(int index){
-        return "                      " + roomNumber + "                                 " + block + "                             " + sections[index] + "  \n";
+        return String.format("   %-20s %-20s %-20s%n",roomNumber, block, sections[index]);
     }
 }

@@ -22,6 +22,7 @@ import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
+import javafx.scene.control.ScrollPane;
 
 public class MainApp extends Application {
     static ArrayList<Room> rooms = new ArrayList<>();
@@ -244,8 +245,10 @@ public class MainApp extends Application {
         l1.setStyle("-fx-font-size: 25px;");
         Button printBtn = new Button(" Export ");
         HBox appBar = new HBox(l1, printBtn);
-        Label heading = new Label("\n\n                      ROOM NUMBER                   DEPT/BLOCK                    CLASS  \n_____________________________________________________________________________________________________________________");
+        Label heading = new Label(String.format("%-20s %-20s %-20s%n","   ROOM NUMBER", "DEPT/BLOCK", "CLASS"));
+        heading.setStyle("-fx-font-family: 'Monospaced'; -fx-font-weight: bold;");
         Label slotData = new Label(getSlotsData());
+        slotData.setStyle("-fx-font-family: 'Monospaced';");
         if(clockTimeline2 != null){
             clockTimeline2.stop();
         }
@@ -255,7 +258,9 @@ public class MainApp extends Application {
         clockTimeline2.setCycleCount(Animation.INDEFINITE);
         clockTimeline2.play();
         VBox cent = new VBox(appBar,heading, slotData);
-        HBox hor = new HBox(ver, cent);
+        ScrollPane scrollPane = new ScrollPane(cent);
+        scrollPane.setFitToWidth(true);
+        HBox hor = new HBox(ver, scrollPane);
         StackPane root = new StackPane(hor);
         root.setStyle("-fx-background-color: #FFFFFF;");
         Scene scene = new Scene(root, 1080, 500);
