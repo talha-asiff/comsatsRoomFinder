@@ -58,4 +58,8 @@ public abstract class Room {
             System.out.println(s);
         }
     }
+
+    public String currentSlotPrint(int index){
+        return "                      " + roomNumber + "                                 " + block + "                             " + sections[index] + "  \n";
+    }
 }

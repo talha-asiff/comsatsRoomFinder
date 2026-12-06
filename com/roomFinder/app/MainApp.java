@@ -26,6 +26,7 @@ import javafx.util.Duration;
 public class MainApp extends Application {
     static ArrayList<Room> rooms = new ArrayList<>();
     private static Timeline clockTimeline;
+    private static Timeline clockTimeline2;
     public static void addNewRoom(Stage stage){
         Label txt = new Label("Add Room Info");
         TextField num = new TextField();
@@ -229,6 +230,7 @@ public class MainApp extends Application {
         ver.setAlignment(Pos.TOP_CENTER);
         ver.setStyle("-fx-background-color : #C9C9C9");
         Label l1 = new Label();
+        String ts = "";
         getTime(l1);
         if(clockTimeline != null){
             clockTimeline.stop();
@@ -238,9 +240,21 @@ public class MainApp extends Application {
         );
         clockTimeline.setCycleCount(Animation.INDEFINITE);
         clockTimeline.play();
+
         l1.setStyle("-fx-font-size: 25px;");
         Button printBtn = new Button(" Export ");
-        HBox cent = new HBox(l1, printBtn);
+        HBox appBar = new HBox(l1, printBtn);
+        Label heading = new Label("\n\n                      ROOM NUMBER                   DEPT/BLOCK                    CLASS  \n_____________________________________________________________________________________________________________________");
+        Label slotData = new Label(getSlotsData());
+        if(clockTimeline2 != null){
+            clockTimeline2.stop();
+        }
+        clockTimeline2 = new Timeline(
+                new KeyFrame(Duration.seconds(1), event -> slotData.setText(getSlotsData()))
+        );
+        clockTimeline2.setCycleCount(Animation.INDEFINITE);
+        clockTimeline2.play();
+        VBox cent = new VBox(appBar,heading, slotData);
         HBox hor = new HBox(ver, cent);
         StackPane root = new StackPane(hor);
         root.setStyle("-fx-background-color: #FFFFFF;");
@@ -252,6 +266,23 @@ public class MainApp extends Application {
     static void getTime(Label l){
         LocalTime now = LocalTime.now();
         l.setText("   Current Slot : " + now.format(DateTimeFormatter.ofPattern("HH:mm:ss")) + "                                                                      ");
+    }
+    static String getSlotsData(){
+        LocalTime now = LocalTime.now();
+        if(rooms.isEmpty()){
+            return "                                             No rooms found";
+        }
+
+        int slotIndex = now.getHour() - 8;
+        if(slotIndex < 0 || slotIndex >= 12){
+            return "No current timetable slot";
+        }
+
+        StringBuilder data = new StringBuilder();
+        for(Room room : rooms){
+            data.append(room.currentSlotPrint(slotIndex));
+        }
+        return data.toString();
     }
     @Override
     public void start(Stage stage) {
