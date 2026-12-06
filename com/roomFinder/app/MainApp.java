@@ -203,6 +203,26 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
+    static void findRoom(String s, Stage stage){
+        RoomQuery rQuery = new RoomQuery();
+        System.out.println("No err in main class");
+        rQuery.FindRoom(s, rooms);
+        Label q = new Label("  Search Results for " + s);
+        q.setStyle(
+            "-fx-font-size : 25;"
+        );
+        Label heading = new Label(String.format("%-20s %-20s %-20s %-20s%n","   ROOM NUMBER", "DEPT/BLOCK", "CLASS", "TIME"));
+        heading.setStyle("-fx-font-family: 'Monospaced'; -fx-font-weight: bold;");
+        Label data = new Label();
+        data.setText(rQuery.FindRoom(s, rooms));
+        VBox ver = new VBox(q, heading, data);
+        StackPane root = new StackPane(ver);
+        root.setStyle("-fx-background-color: #FFFFFF;");
+        Scene scene = new Scene(root, 1080, 500);
+        stage.setTitle("COMSATS Room Finder");
+        stage.setScene(scene);
+        stage.show();
+    }
     static void home(Stage stage){
         String uri = Path.of("com", "roomFinder", "app", "logo.png").toUri().toString();
         Image logo = new Image(uri);
@@ -213,10 +233,7 @@ public class MainApp extends Application {
         TextField field = new TextField();
         Button btn = new Button(" FIND ");
         btn.setOnAction(e -> {
-            //Button working here
-            // Room r = new Room();
-            // r.display(stage);
-            //___________
+            findRoom(field.getText(), stage);
         });
         field.setPromptText("Room Number");
         HBox searchBar = new HBox(field, btn);

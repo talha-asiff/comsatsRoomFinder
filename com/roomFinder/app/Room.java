@@ -62,4 +62,14 @@ public abstract class Room {
     public String currentSlotPrint(int index){
         return String.format("   %-20s %-20s %-20s%n",roomNumber, block, sections[index]);
     }
+    public String currentSlotPrintAll(){
+        StringBuilder str = new StringBuilder();
+        int i = 0;
+        System.out.println("No err in R class");
+        for(String s : sections){
+            str.append(String.format("      %-20s %-20s %-20s %-20s%n  \n",roomNumber, block, s, String.valueOf(i+8)));
+            i++;
+        } 
+        return str.toString();
+    }
 }
