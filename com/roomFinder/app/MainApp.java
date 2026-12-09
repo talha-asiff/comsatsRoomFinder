@@ -37,10 +37,15 @@ public class MainApp extends Application {
         TextField search = new TextField();
         search.setPromptText("Section name");
         Button btn = new Button("Search");
-        HBox searchBar = new HBox(search, btn);
+        Button btn2 = new Button("Back");
+        btn2.setOnAction(e -> {
+            home(stage);
+        });
+        HBox searchBar = new HBox(search, btn, btn2);
         searchBar.setAlignment(Pos.TOP_CENTER);
+        Label l = new Label(" Room               Block             Time (24 hrs)");
         Label record = new Label("No Record");
-        VBox page = new VBox(title, searchBar, record);
+        VBox page = new VBox(title, searchBar,l, record);
         page.setAlignment(Pos.TOP_CENTER);
         btn.setOnAction(
             e -> {
