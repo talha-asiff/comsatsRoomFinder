@@ -15,16 +15,16 @@ public class RoomQuery {
     public String classTimeTable(String classname, ArrayList<Room> rooms){
         StringBuilder x = new StringBuilder();
         for(Room r : rooms){
-            int i = 0;
+            int i = 8;
             for(String s : r.getSectionsList()){
-                i++;
                 if(s.equals(classname)){
                     x.append(String.format("%-20s %-20s %-20s%n ", r.getRoomNumber(), r.getBlock(), Integer.toString(i)));
                     i = 0;
                     break;
                 }
+                i++;
             }
-            i = 0;
+            i = 8;
         }
         return x.toString();
     }
