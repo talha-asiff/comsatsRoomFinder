@@ -32,7 +32,22 @@ public class MainApp extends Application {
     private static Timeline clockTimeline2;
 
     static void searchClassTime(Stage stage){
-        StackPane root = new StackPane();
+        Label title = new Label("Sectionwise timetable");
+        title.setStyle("fx-font-size : 30;");
+        TextField search = new TextField();
+        search.setPromptText("Section name");
+        Button btn = new Button("Search");
+        VBox searchBar = new VBox(btn, search);
+        Label record = new Label("No Record");
+        VBox page = new VBox(title, searchBar, record);
+        btn.setOnAction(
+            e -> {
+                RoomQuery r1 = new RoomQuery();
+                record.setText(r1.classTimeTable(search.getText(), rooms));
+            }
+        );
+        StackPane root = new StackPane(page);
+        root.setAlignment(Pos.TOP_CENTER);
         Scene scene = new Scene(root, 1080, 500);
         stage.setScene(scene);
         stage.setTitle("COMSATS Room Finder - Section wise time table");
