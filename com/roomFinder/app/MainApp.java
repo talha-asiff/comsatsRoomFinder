@@ -33,13 +33,15 @@ public class MainApp extends Application {
 
     static void searchClassTime(Stage stage){
         Label title = new Label("Sectionwise timetable");
-        title.setStyle("fx-font-size : 30;");
+        title.setStyle("-fx-font-size: 25px;");
         TextField search = new TextField();
         search.setPromptText("Section name");
         Button btn = new Button("Search");
-        VBox searchBar = new VBox(btn, search);
+        HBox searchBar = new HBox(search, btn);
+        searchBar.setAlignment(Pos.TOP_CENTER);
         Label record = new Label("No Record");
         VBox page = new VBox(title, searchBar, record);
+        page.setAlignment(Pos.TOP_CENTER);
         btn.setOnAction(
             e -> {
                 RoomQuery r1 = new RoomQuery();
