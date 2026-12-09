@@ -237,7 +237,29 @@ public class MainApp extends Application {
         stage.setScene(scene);
         stage.show();
     }
-
+    static void about(Stage stage){
+        String img = Path.of("com", "roomFinder","app","logo.jpg").toUri().toString();
+        ImageView comsatsLogo = new ImageView(img);
+        Label head = new Label("  COMSATS Time Table and Room Finder tool");
+        head.setStyle("-fx-font-size : 25px ;");
+        Label txt = new Label("      OOP Lab Project\n -->   MUHAMMAD TALHA ASIF (SP26-BSE-064)\n -->   IMDADULLAH NASIR (SP26-BSE-096)\n -->   SHERAZ (SP26-BSE-080)\n ");
+        txt.setStyle("-fx-font-size : 20px ;");
+        Button btn = new Button("return");
+        
+        btn.setOnAction(
+            e -> {
+                home(stage);
+            }
+        );
+        VBox ver = new VBox(head, txt, btn);
+        HBox hor = new HBox(comsatsLogo, ver);
+        StackPane root = new StackPane(hor);
+        root.setStyle("-fx-background-color: #FFFFFF;");
+        Scene scene = new Scene(root, 1080, 500);
+        stage.setTitle("COMSATS Room Finder");
+        stage.setScene(scene);
+        stage.show();
+    }
     static void findRoom(String s, Stage stage) {
         RoomQuery rQuery = new RoomQuery();
         System.out.println("No err in main class");
@@ -442,7 +464,11 @@ public class MainApp extends Application {
                 System.err.println("File operation failed: " + exep.getMessage());
             }
         });
-        HBox appBar = new HBox(l1, printBtn);
+        Button abt = new Button(" About ");
+        abt.setOnAction(e->{
+            about(stage);
+        });
+        HBox appBar = new HBox(l1, printBtn, abt);
         Label heading = new Label(String.format("%-20s %-20s %-20s%n", "   ROOM NUMBER", "DEPT/BLOCK", "CLASS"));
         heading.setStyle("-fx-font-family: 'Monospaced'; -fx-font-weight: bold;");
         Label slotData = new Label(getSlotsData());
@@ -450,8 +476,7 @@ public class MainApp extends Application {
         if (clockTimeline2 != null) {
             clockTimeline2.stop();
         }
-        clockTimeline2 = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> slotData.setText(getSlotsData())));
+        clockTimeline2 = new Timeline(new KeyFrame(Duration.seconds(1), event -> slotData.setText(getSlotsData())));
         clockTimeline2.setCycleCount(Animation.INDEFINITE);
         clockTimeline2.play();
         VBox cent = new VBox(appBar, heading, slotData);
@@ -469,7 +494,7 @@ public class MainApp extends Application {
     static void getTime(Label l) {
         LocalTime now = LocalTime.now();
         l.setText("   Daily Time schedule\n   Current Slot : " + now.format(DateTimeFormatter.ofPattern("HH:mm:ss"))
-                + "                                                                      ");
+                + "                                                               ");
     }
 
     static String getSlotsData() {
@@ -507,7 +532,6 @@ public class MainApp extends Application {
         }
         return data.toString();
     }
-
 
     @Override
     public void start(Stage stage) {
