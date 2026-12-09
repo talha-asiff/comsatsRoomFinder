@@ -12,4 +12,20 @@ public class RoomQuery {
         }
         return "                   not found";
     }
+    public String classTimeTable(String classname, ArrayList<Room> rooms){
+        StringBuilder x = new StringBuilder();
+        for(Room r : rooms){
+            int i = 0;
+            for(String s : r.getSectionsList()){
+                i++;
+                if(s.equals(classname)){
+                    x.append(String.format("%-20s %-20s %-20s%n ", r.getRoomNumber(), r.getBlock(), Integer.toString(i)));
+                    i = 0;
+                    break;
+                }
+            }
+            i = 0;
+        }
+        return x.toString();
+    }
 }

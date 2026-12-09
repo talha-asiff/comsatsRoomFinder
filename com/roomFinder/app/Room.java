@@ -19,6 +19,9 @@ public abstract class Room {
     private String roomNumber;
     private String[] sections = new String[12];
 
+    public String[] getSectionsList(){
+        return sections;
+    }
     public Room(String block, String roomNumber){
         this.block = block;
         this.roomNumber = roomNumber;

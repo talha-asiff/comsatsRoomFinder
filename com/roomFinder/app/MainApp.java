@@ -1,5 +1,4 @@
 package roomFinder.app;
-
 import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -31,6 +30,14 @@ public class MainApp extends Application {
     static ArrayList<Room> rooms = new ArrayList<>();
     private static Timeline clockTimeline;
     private static Timeline clockTimeline2;
+
+    static void searchClassTime(Stage stage){
+        StackPane root = new StackPane();
+        Scene scene = new Scene(root, 1080, 500);
+        stage.setScene(scene);
+        stage.setTitle("COMSATS Room Finder - Section wise time table");
+        stage.show();
+    }
 
     public static void addNewRoom(Stage stage) {
         Label txt = new Label("Add Room Info");
@@ -256,6 +263,9 @@ public class MainApp extends Application {
         });
         addRoom.setStyle("-fx-background-color : #0040ff; -fx-text-fill: #FFFFFF;");
         Button searchSection = new Button("             Class TimeTable               ");
+        searchSection.setOnAction(e -> {
+            searchClassTime(stage);
+        });
         VBox ver = new VBox(2, imageView, label, searchBar, addRoom, searchSection);
         ver.setAlignment(Pos.TOP_CENTER);
         ver.setStyle("-fx-background-color : #C9C9C9");
@@ -265,8 +275,7 @@ public class MainApp extends Application {
         if (clockTimeline != null) {
             clockTimeline.stop();
         }
-        clockTimeline = new Timeline(
-                new KeyFrame(Duration.seconds(1), event -> getTime(l1)));
+        clockTimeline = new Timeline(new KeyFrame(Duration.seconds(1), event -> getTime(l1)));
         clockTimeline.setCycleCount(Animation.INDEFINITE);
         clockTimeline.play();
 
@@ -472,7 +481,7 @@ public class MainApp extends Application {
 
         StringBuilder data = new StringBuilder();
         for (Room room : rooms) {
-            data.append(room.currentSlotPrint(slotIndex) + "<br>");
+            data.append("<dd><p style = \"font-style : ariel; \"> " + room.currentSlotPrint(slotIndex) + "<br></p><dd>");
         }
         return data.toString();
     }
