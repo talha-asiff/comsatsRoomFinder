@@ -40,6 +40,10 @@ thumbnail.png          # Project preview image
 .vscode/               # VS Code Java and JavaFX configuration
 ```
 
+## UML
+
+See [UML.md](UML.md) for the application's Mermaid class diagram.
+
 ## Requirements
 
 - Java Development Kit (JDK) 11 or later
