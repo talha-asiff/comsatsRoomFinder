@@ -242,7 +242,7 @@ public class MainApp extends Application {
         ImageView comsatsLogo = new ImageView(img);
         Label head = new Label("  COMSATS Time Table and Room Finder tool");
         head.setStyle("-fx-font-size : 25px ;");
-        Label txt = new Label("      OOP Lab Project\n -->   MUHAMMAD TALHA ASIF (SP26-BSE-064)\n -->   IMDADULLAH NASIR (SP26-BSE-096)\n -->   SHERAZ (SP26-BSE-080)\n ");
+        Label txt = new Label("      OOP Lab Project\n -->   MUHAMMAD TALHA ASIF (SP26-BSE-064)\n -->   IMDADULLAH NASIR (SP26-BSE-096)\n -->   SHERAZ AHMAD (SP26-BSE-080)\n ");
         txt.setStyle("-fx-font-size : 20px ;");
         Button btn = new Button("return");
         
